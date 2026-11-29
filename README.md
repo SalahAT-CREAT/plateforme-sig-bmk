@@ -28,7 +28,7 @@
 ### Étape 1 — Cloner le projet
 
 ```bash
-git clone https://github.com/votre-utilisateur/plateforme-sig-bmk.git
+git clone https://github.com/SalahAT-CREAT/plateforme-sig-bmk.git
 cd plateforme-sig-bmk
 ```
 
