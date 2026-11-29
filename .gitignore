@@ -55,3 +55,11 @@ Desktop.ini
 # ── Logs ─────────────────────────────────────────
 *.log
 logs/
+
+# ── Jupyter Notebook ─────────────────────────────
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+
+# ── Données binaires Shapefiles (Git LFS recommandé pour les gros fichiers) ──
+# Les fichiers CleanData sont versionnés normalement
+# Si la taille dépasse 100 Mo, utiliser Git LFS

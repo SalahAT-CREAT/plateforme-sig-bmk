@@ -13,3 +13,10 @@
 *.ttf binary
 *.eot binary
 *.lock binary
+
+# Données géospatiales (binaires)
+*.shp binary
+*.shx binary
+*.dbf binary
+*.prj binary
+*.cpg binary

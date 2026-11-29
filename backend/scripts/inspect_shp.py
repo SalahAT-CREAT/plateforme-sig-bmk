@@ -1,8 +1,21 @@
-import geopandas as gpd
 import os
 import glob
+from pathlib import Path
+import geopandas as gpd
 
-data_dir = r"c:\Users\utilisateure\Desktop\ROOT\Education\TDI2\PFA_exterieur\data\CleanData"
+# Détection dynamique et portable du dossier CleanData
+script_dir = Path(__file__).resolve().parent
+project_root = script_dir.parent.parent
+
+candidates = [
+    project_root / "CleanData",
+    Path("/app/CleanData"),
+    Path.cwd() / "CleanData",
+]
+data_dir = next((str(p.resolve()) for p in candidates if p.is_dir()), None)
+
+if not data_dir:
+    raise FileNotFoundError("Dossier CleanData introuvable à la racine du projet.")
 
 # Trouver tous les fichiers .shp dans le dossier
 files_to_inspect = glob.glob(os.path.join(data_dir, "*.shp"))

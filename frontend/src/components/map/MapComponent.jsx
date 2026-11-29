@@ -42,6 +42,7 @@ const LAYERS_CONFIG = [
   { id: 'buildings',    name: 'Bâtiments',      emoji: '🏗️', color: '#f97316', fillColor: '#f97316', fillOpacity: 0.4,  weight: 0.5, count: '5 025 entités',  defaultOn: false, geomType: 'polygon' },
   { id: 'places',       name: 'Lieux habités',  emoji: '📍', color: '#ec4899', fillColor: '#ec4899', fillOpacity: 0.5,  weight: 1,   count: '971 entités',    defaultOn: false, geomType: 'point',   radius: 5 },
   { id: 'protectedreas',name: 'Aires protégées',emoji: '🌲', color: '#16a34a', fillColor: '#16a34a', fillOpacity: 0.2,  weight: 2,   count: '5 entités',      defaultOn: false, geomType: 'polygon' },
+  { id: 'roads',        name: 'Routes (RN & RR)', emoji: '🛣️', color: '#dc2626', fillColor: 'transparent', fillOpacity: 0, weight: 2.5, count: '2 020 entités', defaultOn: false, geomType: 'polygon' },
 ];
 
 const POPULATION_KEYS = ['pop','population','pop_2014','pop_tot','pop2014','pop_total','p_ensemble','p_rurale','p_urbaine','p_feminins','p_masculin','p_menages'];
@@ -49,7 +50,7 @@ const COL_LABELS = {
   iso: 'Code ISO', nom_fr: 'Nom (FR)', fclass: 'Classe', type: 'Type',
   p_ensemble: 'Population totale', p_rurale: 'Pop. rurale', p_urbaine: 'Pop. urbaine',
   p_feminins: 'Pop. féminine', p_masculin: 'Pop. masculine', p_menages: 'Ménages',
-  s: 'Surface', name: 'Nom', code: 'Code',
+  s: 'Surface', name: 'Nom', code: 'Code', ref: 'Réf. route', maxspeed: 'Vitesse max',
 };
 
 // ─── Popup HTML ────────────────────────────────────────────────────────────────
@@ -197,9 +198,18 @@ const MapComponent = () => {
   const fetchLayer = useCallback((layerId) => {
     setLayersState(prev => ({ ...prev, [layerId]: { ...prev[layerId], loading: true } }));
     fetch(`${API_BASE}/geojson/${layerId}`)
-      .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-      .then(data => setLayersState(prev => ({ ...prev, [layerId]: { ...prev[layerId], data, loading: false } })))
-      .catch(() => setLayersState(prev => ({ ...prev, [layerId]: { ...prev[layerId], loading: false } })));
+      .then(r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status} ${r.statusText}`);
+        return r.json();
+      })
+      .then(data => {
+        console.log(`[SIG] Couche '${layerId}' chargée avec succès:`, data?.features?.length, 'entités');
+        setLayersState(prev => ({ ...prev, [layerId]: { ...prev[layerId], data, loading: false } }));
+      })
+      .catch((err) => {
+        console.error(`[SIG ERREUR] Échec chargement couche '${layerId}':`, err);
+        setLayersState(prev => ({ ...prev, [layerId]: { ...prev[layerId], loading: false } }));
+      });
   }, []);
 
   useEffect(() => {
@@ -548,16 +558,21 @@ const MapComponent = () => {
             if (!state.active || !state.data?.features?.length) return null;
 
             if (layer.geomType === 'polygon') {
+              const isLineLayer = layer.fillOpacity === 0;
               return (
                 <GeoJSON
                   key={`${layer.id}-${state.data.features.length}`}
                   data={state.data}
+                  filter={feature => Boolean(feature?.geometry?.coordinates && (Array.isArray(feature.geometry.coordinates) ? feature.geometry.coordinates.length > 0 : true))}
                   style={{ color: layer.color, weight: layer.weight, fillColor: layer.fillColor, fillOpacity: layer.fillOpacity, opacity: 0.85 }}
                   onEachFeature={(feature, lyr) => {
                     lyr.bindPopup(buildPopupContent(feature, layer));
                     lyr.on({
                       click:     () => handleFeatureClick(feature, layer.id, layer.name),
-                      mouseover: e => e.target.setStyle({ fillOpacity: Math.min(layer.fillOpacity+0.25, 0.9), weight: layer.weight+1 }),
+                      mouseover: e => e.target.setStyle({
+                        fillOpacity: isLineLayer ? 0 : Math.min(layer.fillOpacity + 0.25, 0.9),
+                        weight: layer.weight + (isLineLayer ? 2 : 1),
+                      }),
                       mouseout:  e => e.target.setStyle({ fillOpacity: layer.fillOpacity, weight: layer.weight }),
                     });
                   }}

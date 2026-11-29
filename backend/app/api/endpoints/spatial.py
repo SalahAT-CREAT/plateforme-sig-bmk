@@ -23,6 +23,7 @@ ALLOWED_LAYERS = {
     "landuse",          # Occupation des sols
     "places",           # Lieux habités
     "protectedreas",    # Zones protégées
+    "roads",            # Les routes (filtrées: primary & secondary)
 }
 
 
@@ -50,7 +51,7 @@ async def get_geojson_layer(
             'geometry',   ST_AsGeoJSON(geom)::jsonb,
             'properties', to_jsonb(inputs) - 'id' - 'geom' - 'nom_ar'
           ) AS feature
-          FROM (SELECT * FROM "{layer_name}") inputs
+          FROM (SELECT * FROM "{layer_name}" WHERE geom IS NOT NULL) inputs
         ) features;
     """)
 

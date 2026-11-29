@@ -32,6 +32,7 @@ services:
       - "8000:8000"   # API REST + Swagger UI → http://localhost:8000/docs
     volumes:
       - ./backend:/app   # Hot-reload en développement
+      - ./CleanData:/app/CleanData:ro  # Données brutes pour ingestion directe
     environment:
       - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgis:5432/sig_benimellal
       - SYNC_DATABASE_URL=postgresql://postgres:postgres@postgis:5432/sig_benimellal
